@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Energia Nucleare – Notte Radioattiva</title>
+
+<style>
+/* BASE */
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Poppins",sans-serif;}
+html{scroll-behavior:smooth;}
+body{
+  background:#020503;
+  color:#eaffea;
+  overflow-x:hidden;
+  font-size:20px;
+  line-height:1.8;
+}
+
+/* SFONDO RADIOATTIVO */
+.bg-green{
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at 20% 10%,rgba(0,255,120,0.25),transparent 60%),
+    radial-gradient(circle at 80% 90%,rgba(0,255,80,0.18),transparent 60%),
+    #000;
+  z-index:-3;
+}
+
+/* NEBBIA VERDE */
+.fog{
+  position:fixed;
+  inset:-20%;
+  background:url("https://i.imgur.com/8fK4w0v.png");
+  opacity:0.15;
+  filter:hue-rotate(80deg) brightness(1.4);
+  mix-blend-mode:screen;
+  animation:moveFog 55s linear infinite;
+  z-index:-2;
+}
+@keyframes moveFog{
+  0%{transform:translate3d(-10%,0,0) scale(1.2);}
+  50%{transform:translate3d(10%,5%,0) scale(1.25);}
+  100%{transform:translate3d(-10%,0,0) scale(1.2);}
+}
+
+/* FULMINI VERDI */
+.lightning{
+  position:fixed;
+  inset:0;
+  background:url("https://i.imgur.com/8lq8z0P.png") center/cover no-repeat;
+  opacity:0.06;
+  mix-blend-mode:screen;
+  animation:flash 6s infinite ease-in-out;
+  z-index:-1;
+}
+@keyframes flash{
+  0%,100%{opacity:0.05;}
+  45%{opacity:0.18;}
+  50%{opacity:0.28;}
+  55%{opacity:0.18;}
+}
+
+/* PARTICELLE */
+.particle{
+  position:fixed;
+  width:10px;height:10px;
+  border-radius:50%;
+  background:#00ff88;
+  box-shadow:0 0 14px #00ff88;
+  opacity:0;
+  animation:floatUp linear infinite;
+  z-index:-1;
+}
+@keyframes floatUp{
+  0%{transform:translateY(100vh);opacity:0;}
+  10%{opacity:0.9;}
+  90%{opacity:0.9;}
+  100%{transform:translateY(-10vh);opacity:0;}
+}
+
+/* NAVBAR */
+nav{
+  position:fixed;
+  top:0;left:0;width:100%;
+  background:rgba(0,30,15,0.85);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(0,255,120,0.6);
+  box-shadow:0 0 25px rgba(0,255,120,0.4);
+  z-index:1000;
+}
+nav .inner{
+  max-width:1100px;
+  margin:0 auto;
+  padding:1rem 1.5rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo{
+  font-size:1.1rem;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:#aaffcc;
+}
+nav ul{
+  list-style:none;
+  display:flex;
+  gap:2rem;
+}
+nav a{
+  color:#eaffea;
+  text-decoration:none;
+  text-transform:uppercase;
+  letter-spacing:0.16em;
+  font-size:1rem;
+  position:relative;
+  padding-bottom:0.2rem;
+  transition:0.2s;
+}
+nav a::after{
+  content:"";
+  position:absolute;
+  left:0;bottom:0;
+  width:0;
+  height:2px;
+  background:linear-gradient(90deg,#00ff88,#ccff55);
+  transition:0.25s;
+}
+nav a:hover{
+  color:#ccffbb;
+  text-shadow:0 0 10px #00ff88;
+}
+nav a:hover::after{
+  width:100%;
+}
+
+/* SEZIONI */
+section{
+  max-width:1100px;
+  margin:0 auto;
+  padding:7rem 1.5rem 5rem;
+}
+
+/* TITOLI */
+.section-title{
+  font-size:2.8rem;
+  text-transform:uppercase;
+  letter-spacing:0.22em;
+  background:linear-gradient(120deg,#00ff88,#ccff55);
+  -webkit-background-clip:text;
+  color:transparent;
+  text-shadow:0 0 25px rgba(0,255,120,0.8);
+  margin-bottom:1.5rem;
+}
+
+/* CARD */
+.card{
+  padding:1.8rem;
+  border-radius:1rem;
+  background:rgba(0,40,15,0.75);
+  border:1px solid rgba(0,255,120,0.5);
+  box-shadow:0 0 25px rgba(0,255,120,0.35);
+  margin-bottom:1.5rem;
+}
+.card h3{
+  color:#ccffbb;
+  margin-bottom:0.6rem;
+  font-size:1.4rem;
+}
+.card p{
+  font-size:1.15rem;
+  color:#eaffea;
+}
+
+/* IMMAGINI + ZOOM */
+.image-box{
+  position:relative;
+  border-radius:1.2rem;
+  padding:1rem;
+  background:rgba(0,255,120,0.18);
+  border:1px solid rgba(0,255,120,0.6);
+  box-shadow:0 0 30px rgba(0,255,120,0.5);
+  overflow:hidden;
+  margin-bottom:1.5rem;
+}
+.image-box img{
+  width:100%;
+  border-radius:0.9rem;
+  object-fit:cover;
+  max-height:350px;
+  cursor:pointer;
+  transition:0.2s;
+}
+.image-box img:hover{
+  transform:scale(1.03);
+}
+
+/* MODALE ZOOM */
+.img-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.85);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  opacity:0;
+  pointer-events:none;
+  transition:0.3s ease;
+  z-index:9999;
+}
+.img-modal.active{
+  opacity:1;
+  pointer-events:auto;
+}
+.img-modal img{
+  max-width:70%;
+  max-height:70%;
+  border-radius:1rem;
+  box-shadow:0 0 25px rgba(0,255,120,0.8);
+  animation:zoomIn 0.3s ease;
+}
+@keyframes zoomIn{
+  from{transform:scale(0.6);opacity:0;}
+  to{transform:scale(1);opacity:1;}
+}
+
+/* CHERNOBYL */
+.chernobyl{
+  background:radial-gradient(circle at top,#002200,#000 70%);
+  border-radius:1.6rem;
+  padding:3rem 1.8rem 4.5rem;
+  box-shadow:0 0 55px rgba(0,255,120,0.9);
+  position:relative;
+  overflow:hidden;
+}
+.chernobyl-title{
+  font-size:3rem;
+  text-transform:uppercase;
+  letter-spacing:0.25em;
+  background:linear-gradient(120deg,#00ff88,#ccff55,#ffffff);
+  -webkit-background-clip:text;
+  color:transparent;
+  text-shadow:0 0 35px #00ff88;
+  margin-bottom:1.5rem;
+}
+.chernobyl-main-img{
+  width:100%;
+  max-height:380px;
+  object-fit:cover;
+  border-radius:1.1rem;
+  border:1px solid rgba(0,255,120,0.7);
+  box-shadow:0 0 40px rgba(0,255,120,1);
+  cursor:pointer;
+}
+
+/* SCROLL REVEAL */
+.reveal{
+  opacity:0;
+  transform:translateY(40px);
+  transition:opacity 0.9s ease-out, transform 0.9s ease-out;
+}
+.reveal.visible{
+  opacity:1;
+  transform:translateY(0);
+}
+</style>
+</head>
+<body>
+
+<div class="bg-green"></div>
+<div class="fog"></div>
+<div class="lightning"></div>
+
+<script>
+for(let i=0;i<50;i++){
+  const p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*100+"vw";
+  p.style.animationDuration=12+Math.random()*18+"s";
+  p.style.animationDelay=-Math.random()*25+"s";
+  document.body.appendChild(p);
+}
+</script>
+
+<nav>
+  <div class="inner">
+    <div class="logo">NUCLEARE · ZONA RADIOATTIVA</div>
+    <ul>
+      <li><a href="#ottenimento">Come si ottiene</a></li>
+      <li><a href="#fissione">Fissione</a></li>
+      <li><a href="#vantaggi">Vantaggi</a></li>
+      <li><a href="#svantaggi">Svantaggi</a></li>
+      <li><a href="#termica">Centrale termoelettrica</a></li>
+      <li><a href="#centrale">Centrale nucleare</a></li>
+      <li><a href="#chernobyl">Chernobyl</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- COME SI OTTIENE -->
+<section id="ottenimento" class="reveal">
+  <h2 class="section-title">Come si ottiene l’energia nucleare</h2>
+
+  <div class="card">
+    <p>
+      L’energia nucleare si può ottenere in due modi principali: con la fissione e con la fusione.
+      La fissione è il metodo usato nelle centrali nucleari attuali: un neutrone colpisce un nucleo
+      pesante come l’uranio‑235, il nucleo si divide e libera molta energia sotto forma di calore.
+      La fusione invece unisce due nuclei leggeri, ma oggi non è ancora utilizzata nelle centrali.
+    </p>
+  </div>
+</section>
+
+<!-- FISSIONE -->
+<section id="fissione" class="reveal">
+  <h2 class="section-title">La fissione nucleare</h2>
+
+  <div class="card">
+    <p>
+      La fissione è il processo fondamentale dell’energia nucleare. Un neutrone colpisce un nucleo
+      di uranio‑235, il nucleo si spezza in due frammenti più piccoli e si libera una grande quantità
+      di energia. I neutroni liberati possono colpire altri nuclei, creando una reazione a catena
+      controllata all’interno del reattore.
+    </p>
+  </div>
+
+  <div class="image-box">
+    <img src="fissione.jpg">
+  </div>
+</section>
+
+<!-- VANTAGGI -->
+<section id="vantaggi" class="reveal">
+  <h2 class="section-title">Vantaggi dell’energia nucleare</h2>
+
+  <div class="card">
+    <p>
+      I vantaggi principali sono tre: produce molta energia con poco combustibile, funziona in modo
+      continuo senza interruzioni, e permette di ridurre l’uso di combustibili come carbone e gas.
+    </p>
+  </div>
+</section>
+
+<!-- SVANTAGGI -->
+<section id="svantaggi" class="reveal">
+  <h2 class="section-title">Svantaggi dell’energia nucleare</h2>
+
+  <div class="card">
+    <p>
+      Gli svantaggi principali sono la produzione di scorie radioattive difficili da gestire, il
+      rischio di incidenti gravi anche se rari, e i costi molto elevati per costruire una centrale.
+    </p>
+  </div>
+</section>
+
+<!-- CENTRALE TERMOELETTRICA -->
+<section id="termica" class="reveal">
+  <h2 class="section-title">Centrale termoelettrica</h2>
+
+  <div class="card">
+    <p>
+      Una centrale termoelettrica produce energia elettrica usando il calore ottenuto dalla
+      combustione di carbone, gas o petrolio. Il calore riscalda l’acqua che diventa vapore ad alta
+      pressione. Il vapore fa girare una turbina collegata a un generatore che produce elettricità.
+      Dopo aver girato la turbina, il vapore viene raffreddato e torna acqua per essere riutilizzato.
+    </p>
+  </div>
+
+  <div class="image-box">
+    <img src="centrale-termica.jpg">
+  </div>
+</section>
+
+
+  <div class="image-box">
+    <img src="centrale-nucleare.jpg">
+  </div>
+</section>
+
+<!-- CHERNOBYL -->
+<section id="chernobyl" class="chernobyl reveal">
+  <h2 class="chernobyl-title">Chernobyl · 1986</h2>
+
+  <img src="chernobyl-reactor4.jpg" class="chernobyl-main-img">
+
+  <div class="card">
+    <h3>Il disastro</h3>
+    <p>
+      Il 26 aprile 1986, durante un test di sicurezza, il reattore 4 della centrale di Chernobyl
+      esplose. La potenza aumentò troppo velocemente e il reattore non aveva un contenimento
+      adeguato. L’esplosione liberò grandi quantità di materiale radioattivo nell’ambiente.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>Conseguenze</h3>
+    <p>
+      Migliaia di persone furono evacuate e la zona attorno alla centrale rimane ancora oggi in
+      gran parte inabitabile. L’incidente cambiò per sempre la percezione della sicurezza nucleare.
+    </p>
+  </div>
+</section>
+
+<!-- ZOOM SCRIPT -->
+<script>
+const modal = document.createElement("div");
+modal.className = "img-modal";
+modal.innerHTML = "<img>";
+document.body.appendChild(modal);
+
+document.querySelectorAll("img").forEach(img=>{
+  img.addEventListener("click",()=>{
+    modal.querySelector("img").src = img.src;
+    modal.classList.add("active");
+  });
+});
+
+modal.addEventListener("click",()=>{
+  modal.classList.remove("active");
+});
+</script>
+
+<!-- SCROLL REVEAL -->
+<script>
+const reveals=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.15});
+reveals.forEach(el=>obs.observe(el));
+</script>
+
+</body>
+</html>
